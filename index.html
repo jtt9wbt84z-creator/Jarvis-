@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JARVIS Hologramm</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#01070b;
+color:#63eaff;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+}
+
+body{
+display:flex;
+align-items:center;
+justify-content:center;
+background:
+radial-gradient(circle at 50% 45%,#07313a 0,#020b10 35%,#000 75%);
+}
+
+.app{
+width:100%;
+height:100%;
+padding:22px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+position:relative;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+font-size:12px;
+letter-spacing:3px;
+z-index:10;
+}
+
+.online{
+text-shadow:0 0 10px #63eaff;
+}
+
+.dot{
+display:inline-block;
+width:7px;
+height:7px;
+border-radius:50%;
+background:#63eaff;
+box-shadow:0 0 14px #63eaff;
+margin-right:7px;
+}
+
+.stage{
+flex:1;
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+perspective:900px;
+overflow:hidden;
+}
+
+.grid{
+position:absolute;
+bottom:5%;
+width:360px;
+height:170px;
+background:
+linear-gradient(rgba(99,234,255,.15) 1px,transparent 1px),
+linear-gradient(90deg,rgba(99,234,255,.15) 1px,transparent 1px);
+background-size:30px 30px;
+transform:perspective(300px) rotateX(60deg);
+mask-image:linear-gradient(transparent,#000);
+}
+
+.holo{
+width:260px;
+height:260px;
+position:relative;
+transform-style:preserve-3d;
+transition:transform .15s;
+}
+
+.ring{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+border:1px solid #63eaff;
+border-radius:50%;
+box-shadow:0 0 15px #63eaff;
+}
+
+.r1{width:260px;height:260px}
+.r2{width:215px;height:215px}
+.r3{width:165px;height:165px}
+
+.ring.spin{
+animation:spin 8s linear infinite;
+}
+
+.core{
+position:absolute;
+left:50%;
+top:50%;
+width:90px;
+height:90px;
+transform:translate(-50%,-50%) translateZ(30px);
+border:2px solid #63eaff;
+box-shadow:0 0 25px #63eaff,inset 0 0 25px rgba(99,234,255,.5);
+display:flex;
+align-items:center;
+justify-content:center;
+clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+}
+
+.core span{
+font-size:10px;
+letter-spacing:2px;
+}
+
+.part{
+position:absolute;
+left:50%;
+top:50%;
+width:62px;
+height:42px;
+border:1px solid #63eaff;
+background:rgba(0,35,45,.55);
+box-shadow:0 0 12px rgba(99,234,255,.5);
+transform-style:preserve-3d;
+transition:transform 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.p1{transform:translate(-50%,-50%) translateZ(80px)}
+.p2{transform:translate(-50%,-50%) translateX(-90px) translateZ(20px) rotateY(35deg)}
+.p3{transform:translate(-50%,-50%) translateX(90px) translateZ(20px) rotateY(-35deg)}
+.p4{transform:translate(-50%,-50%) translateY(-75px) translateZ(10px)}
+.p5{transform:translate(-50%,-50%) translateY(75px) translateZ(10px)}
+
+.disassembled .p1{
+transform:translate(-50%,-50%) translateZ(170px) rotateY(25deg);
+}
+
+.disassembled .p2{
+transform:translate(-50%,-50%) translateX(-145px) translateZ(80px) rotateY(55deg);
+}
+
+.disassembled .p3{
+transform:translate(-50%,-50%) translateX(145px) translateZ(80px) rotateY(-55deg);
+}
+
+.disassembled .p4{
+transform:translate(-50%,-50%) translateY(-125px) translateZ(70px) rotateX(25deg);
+}
+
+.disassembled .p5{
+transform:translate(-50%,-50%) translateY(125px) translateZ(70px) rotateX(-25deg);
+}
+
+.label{
+position:absolute;
+font-size:9px;
+letter-spacing:2px;
+border-left:1px solid #63eaff;
+padding-left:7px;
+opacity:.8;
+}
+
+.l1{top:24%;left:8%}
+.l2{top:66%;right:5%}
+.l3{top:35%;right:3%}
+
+.message{
+position:absolute;
+bottom:10%;
+left:0;
+right:0;
+text-align:center;
+font-size:12px;
+letter-spacing:1px;
+z-index:10;
+}
+
+.controls{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+z-index:10;
+}
+
+button{
+border:1px solid #63eaff;
+background:rgba(0,25,32,.8);
+color:#63eaff;
+border-radius:12px;
+padding:15px 8px;
+font-weight:bold;
+font-size:11px;
+letter-spacing:1px;
+}
+
+button:active{
+background:#63eaff;
+color:#001016;
+}
+
+@keyframes spin{
+to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+
+@media(max-height:650px){
+.holo{transform:scale(.82)}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<div>JARVIS // HOLOGRAM</div>
+<div><span class="dot"></span><span class="online">ONLINE</span></div>
+</div>
+
+<div class="stage" id="stage">
+
+<div class="grid"></div>
+
+<div class="holo" id="holo">
+
+<div class="ring r1 spin"></div>
+<div class="ring r2 spin"></div>
+<div class="ring r3 spin"></div>
+
+<div class="part p1"></div>
+<div class="part p2"></div>
+<div class="part p3"></div>
+<div class="part p4"></div>
+<div class="part p5"></div>
+
+<div class="core">
+<span>JARVIS</span>
+</div>
+
+<div class="label l1">CORE UNIT</div>
+<div class="label l2">POWER MODULE</div>
+<div class="label l3">SYSTEM NODE</div>
+
+</div>
+
+<div class="message" id="message">
+Hologramm bereit, Mr. Stark.
+</div>
+
+</div>
+
+<div class="controls">
+
+<button id="assemble">
+🔧 ZUSAMMENBAUEN
+</button>
+
+<button id="disassemble">
+⚙️ ZERLEGEN
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const holo=document.getElementById("holo");
+const message=document.getElementById("message");
+
+function speak(text){
+
+message.textContent=text;
+
+if("speechSynthesis" in window){
+
+speechSynthesis.cancel();
+
+const u=new SpeechSynthesisUtterance(text);
+
+u.lang="de-DE";
+u.rate=.9;
+u.pitch=.85;
+
+speechSynthesis.speak(u);
+
+}
+
+}
+
+document.getElementById("disassemble").onclick=()=>{
+
+holo.classList.add("disassembled");
+
+speak("Zerlegung eingeleitet, Mr. Stark.");
+
+setTimeout(()=>{
+speak("Komponenten separiert. Alle Systeme identifiziert.");
+},1200);
+
+};
+
+document.getElementById("assemble").onclick=()=>{
+
+holo.classList.remove("disassembled");
+
+speak("Zusammenbau eingeleitet, Mr. Stark.");
+
+setTimeout(()=>{
+speak("System vollständig rekonstruiert.");
+},1200);
+
+};
+
+/* Hologramm mit dem Finger drehen */
+
+let dragging=false;
+let startX=0;
+let rotation=0;
+
+holo.addEventListener("touchstart",e=>{
+
+dragging=true;
+startX=e.touches[0].clientX;
+
+},{passive:true});
+
+holo.addEventListener("touchmove",e=>{
+
+if(!dragging)return;
+
+const x=e.touches[0].clientX;
+
+rotation+=(x-startX)*.5;
+
+startX=x;
+
+holo.style.transform=
+"rotateY("+rotation+"deg)";
+
+},{passive:true});
+
+holo.addEventListener("touchend",()=>{
+
+dragging=false;
+
+});
+
+</script>
+
+</body>
+</html>
