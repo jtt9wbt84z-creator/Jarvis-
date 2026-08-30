@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070b">
+<title>JARVIS 4.0</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#000;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+color:#63eaff;
+}
+
+body{
+position:relative;
+}
+
+/* KAMERA */
+#camera{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+object-fit:cover;
+display:none;
+z-index:1;
+background:#000;
+}
+
+/* HUD */
+.hud{
+position:fixed;
+inset:0;
+z-index:5;
+pointer-events:none;
+}
+
+.scanCorners{
+position:absolute;
+inset:8%;
+border:1px solid rgba(99,234,255,.35);
+}
+
+.scanCorners:before,
+.scanCorners:after{
+content:"";
+position:absolute;
+width:55px;
+height:55px;
+}
+
+.scanCorners:before{
+top:-1px;
+left:-1px;
+border-top:3px solid #63eaff;
+border-left:3px solid #63eaff;
+}
+
+.scanCorners:after{
+right:-1px;
+bottom:-1px;
+border-right:3px solid #63eaff;
+border-bottom:3px solid #63eaff;
+}
+
+.top{
+position:absolute;
+top:22px;
+left:22px;
+right:22px;
+display:flex;
+justify-content:space-between;
+font-size:11px;
+letter-spacing:3px;
+text-shadow:0 0 10px #63eaff;
+}
+
+.online{
+font-weight:bold;
+}
+
+.dot{
+display:inline-block;
+width:7px;
+height:7px;
+border-radius:50%;
+background:#63eaff;
+box-shadow:0 0 14px #63eaff;
+margin-right:6px;
+}
+
+/* HOLOGRAM */
+.hologram{
+position:absolute;
+left:50%;
+top:47%;
+width:280px;
+height:280px;
+transform:translate(-50%,-50%);
+display:none;
+perspective:900px;
+}
+
+.hologram.active{
+display:block;
+}
+
+.ring{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+border:1px solid #63eaff;
+border-radius:50%;
+box-shadow:0 0 18px rgba(99,234,255,.8);
+}
+
+.r1{width:280px;height:280px}
+.r2{width:220px;height:220px}
+.r3{width:155px;height:155px}
+
+.spin{
+animation:spin 7s linear infinite;
+}
+
+.core{
+position:absolute;
+left:50%;
+top:50%;
+width:90px;
+height:90px;
+transform:translate(-50%,-50%);
+border:2px solid #63eaff;
+box-shadow:
+0 0 25px #63eaff,
+inset 0 0 25px rgba(99,234,255,.45);
+display:flex;
+align-items:center;
+justify-content:center;
+clip-path:polygon(
+50% 0,
+93% 25%,
+93% 75%,
+50% 100%,
+7% 75%,
+7% 25%
+);
+}
+
+.coreText{
+font-size:10px;
+letter-spacing:3px;
+font-weight:bold;
+text-shadow:0 0 15px #63eaff;
+}
+
+.part{
+position:absolute;
+left:50%;
+top:50%;
+width:65px;
+height:42px;
+border:1px solid #63eaff;
+background:rgba(0,40,50,.3);
+box-shadow:0 0 14px rgba(99,234,255,.7);
+transition:1s cubic-bezier(.2,.8,.2,1);
+}
+
+.p1{transform:translate(-50%,-50%) translateZ(65px)}
+.p2{transform:translate(-50%,-50%) translateX(-75px)}
+.p3{transform:translate(-50%,-50%) translateX(75px)}
+.p4{transform:translate(-50%,-50%) translateY(-65px)}
+.p5{transform:translate(-50%,-50%) translateY(65px)}
+
+.disassembled .p1{
+transform:translate(-50%,-50%) translateZ(170px) rotateY(30deg);
+}
+
+.disassembled .p2{
+transform:translate(-50%,-50%) translateX(-145px) translateZ(70px) rotateY(45deg);
+}
+
+.disassembled .p3{
+transform:translate(-50%,-50%) translateX(145px) translateZ(70px) rotateY(-45deg);
+}
+
+.disassembled .p4{
+transform:translate(-50%,-50%) translateY(-125px) translateZ(60px) rotateX(25deg);
+}
+
+.disassembled .p5{
+transform:translate(-50%,-50%) translateY(125px) translateZ(60px) rotateX(-25deg);
+}
+
+.label{
+position:absolute;
+font-size:8px;
+letter-spacing:2px;
+text-shadow:0 0 8px #63eaff;
+}
+
+.l1{left:-25px;top:35px}
+.l2{right:-40px;top:100px}
+.l3{left:-45px;bottom:55px}
+
+/* SCAN-LINIE */
+.scanLine{
+position:absolute;
+left:8%;
+right:8%;
+top:30%;
+height:2px;
+background:#63eaff;
+box-shadow:0 0 18px #63eaff;
+display:none;
+animation:scan 2s linear infinite;
+}
+
+.scanning .scanLine{
+display:block;
+}
+
+/* MITTE */
+.status{
+position:absolute;
+left:0;
+right:0;
+bottom:125px;
+text-align:center;
+font-size:12px;
+letter-spacing:2px;
+text-shadow:0 0 12px #63eaff;
+}
+
+/* BUTTONS */
+.controls{
+position:fixed;
+left:18px;
+right:18px;
+bottom:25px;
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+z-index:20;
+}
+
+button{
+pointer-events:auto;
+border:1px solid #63eaff;
+background:rgba(0,18,25,.85);
+color:#63eaff;
+border-radius:12px;
+padding:16px 7px;
+font-weight:bold;
+font-size:10px;
+letter-spacing:1px;
+box-shadow:0 0 10px rgba(99,234,255,.2);
+}
+
+button:active{
+background:#63eaff;
+color:#001016;
+}
+
+@keyframes spin{
+to{
+transform:translate(-50%,-50%) rotate(360deg);
+}
+}
+
+@keyframes scan{
+0%{top:20%}
+50%{top:80%}
+100%{top:20%}
+}
+
+@media(max-height:650px){
+.hologram{
+transform:translate(-50%,-50%) scale(.8);
+}
+}
+</style>
+</head>
+
+<body>
+
+<!-- KAMERA -->
+<video id="camera" autoplay playsinline></video>
+
+<!-- JARVIS HUD -->
+<div class="hud">
+
+<div class="top">
+<div>JARVIS // VISION</div>
+<div>
+<span class="dot"></span>
+<span class="online">ONLINE</span>
+</div>
+</div>
+
+<div class="scanCorners"></div>
+
+<div class="scanLine"></div>
+
+<!-- HOLOGRAMM -->
+<div class="hologram" id="hologram">
+
+<div class="ring r1 spin"></div>
+<div class="ring r2 spin"></div>
+<div class="ring r3 spin"></div>
+
+<div class="part p1"></div>
+<div class="part p2"></div>
+<div class="part p3"></div>
+<div class="part p4"></div>
+<div class="part p5"></div>
+
+<div class="core">
+<div class="coreText">JARVIS</div>
+</div>
+
+<div class="label l1">CORE</div>
+<div class="label l2">MODULE</div>
+<div class="label l3">SYSTEM</div>
+
+</div>
+
+<div class="status" id="status">
+System bereit, Mr. Stark.
+</div>
+
+</div>
+
+<!-- STEUERUNG -->
+<div class="controls">
+
+<button id="cameraButton">
+📷 KAMERA STARTEN
+</button>
+
+<button id="holoButton">
+🔵 HOLOGRAMM
+</button>
+
+<button id="scanButton">
+🎯 ANALYSE
+</button>
+
+<button id="splitButton">
+⚙️ ZERLEGEN
+</button>
+
+</div>
+
+<script>
+
+const camera=document.getElementById("camera");
+const cameraButton=document.getElementById("cameraButton");
+const holoButton=document.getElementById("holoButton");
+const scanButton=document.getElementById("scanButton");
+const splitButton=document.getElementById("splitButton");
+const hologram=document.getElementById("hologram");
+const status=document.getElementById("status");
+const hud=document.querySelector(".hud");
+
+let stream=null;
+
+function speak(text){
+
+status.textContent=text;
+
+if("speechSynthesis" in window){
+
+speechSynthesis.cancel();
+
+const speech=new SpeechSynthesisUtterance(text);
+
+speech.lang="de-DE";
+speech.rate=.9;
+speech.pitch=.85;
+
+speechSynthesis.speak(speech);
+
+}
+
+}
+
+/* KAMERA */
+
+async function startCamera(){
+
+if(!navigator.mediaDevices ||
+!navigator.mediaDevices.getUserMedia){
+
+speak("Kamerazugriff wird von diesem Browser nicht unterstützt.");
+return;
+
+}
+
+try{
+
+stream=await navigator.mediaDevices.getUserMedia({
+
+video:{
+facingMode:{
+ideal:"environment"
+},
+width:{
+ideal:1920
+},
+height:{
+ideal:1080
+}
+},
+
+audio:false
+
+});
+
+camera.srcObject=stream;
+
+camera.style.display="block";
+
+cameraButton.textContent="🔴 KAMERA STOPPEN";
+
+speak("Kamera aktiviert. Visuelles Sensorsystem online.");
+
+}catch(error){
+
+console.log(error);
+
+speak("Kamerazugriff wurde nicht erlaubt.");
+
+}
+
+}
+
+function stopCamera(){
+
+if(stream){
+
+stream.getTracks().forEach(track=>track.stop());
+
+stream=null;
+
+}
+
+camera.srcObject=null;
+
+camera.style.display="none";
+
+cameraButton.textContent="📷 KAMERA STARTEN";
+
+speak("Kamera deaktiviert.");
+
+}
+
+cameraButton.addEventListener("click",()=>{
+
+if(stream){
+
+stopCamera();
+
+}else{
+
+startCamera();
+
+}
+
+});
+
+/* HOLOGRAMM */
+
+holoButton.addEventListener("click",()=>{
+
+hologram.classList.toggle("active");
+
+if(hologram.classList.contains("active")){
+
+speak("Holografisches Interface aktiviert.");
+
+}else{
+
+speak("Hologramm deaktiviert.");
+
+}
+
+});
+
+/* ANALYSE */
+
+scanButton.addEventListener("click",()=>{
+
+if(!stream){
+
+speak("Bitte zuerst die Kamera aktivieren.");
+
+return;
+
+}
+
+hud.classList.add("scanning");
+
+speak("Visuelle Analyse gestartet.");
+
+setTimeout(()=>{
+
+hud.classList.remove("scanning");
+
+hologram.classList.add("active");
+
+speak("Analyse abgeschlossen. Objekt im holografischen Interface dargestellt.");
+
+},3000);
+
+});
+
+/* ZERLEGEN */
+
+splitButton.addEventListener("click",()=>{
+
+if(!hologram.classList.contains("active")){
+
+hologram.classList.add("active");
+
+}
+
+hologram.classList.toggle("disassembled");
+
+if(hologram.classList.contains("disassembled")){
+
+speak("Zerlegung eingeleitet. Komponenten separiert.");
+
+}else{
+
+speak("Komponenten werden wieder zusammengeführt.");
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
