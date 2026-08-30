@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070b">
+<title>JARVIS 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#02070b;
+color:#63eaff;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+}
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+background:
+radial-gradient(circle,#08303a 0%,#020b10 38%,#000 100%);
+}
+
+.app{
+width:100%;
+height:100%;
+padding:25px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+text-align:center;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+font-size:13px;
+letter-spacing:3px;
+}
+
+.online{
+color:#63eaff;
+}
+
+.dot{
+display:inline-block;
+width:8px;
+height:8px;
+border-radius:50%;
+background:#63eaff;
+box-shadow:0 0 15px #63eaff;
+margin-right:6px;
+}
+
+.center{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+position:relative;
+}
+
+.core{
+width:270px;
+height:270px;
+border-radius:50%;
+border:2px solid #63eaff;
+box-shadow:
+0 0 20px #63eaff,
+inset 0 0 30px rgba(99,234,255,.3);
+display:flex;
+justify-content:center;
+align-items:center;
+position:relative;
+animation:pulse 3s infinite;
+}
+
+.core:before{
+content:"";
+position:absolute;
+width:210px;
+height:210px;
+border-radius:50%;
+border:1px dashed #63eaff;
+animation:spin 12s linear infinite;
+}
+
+.core:after{
+content:"";
+position:absolute;
+width:145px;
+height:145px;
+border-radius:50%;
+border:2px solid rgba(99,234,255,.4);
+animation:spin 8s linear infinite reverse;
+}
+
+.logo{
+z-index:2;
+font-size:30px;
+font-weight:bold;
+letter-spacing:8px;
+text-shadow:0 0 20px #63eaff;
+}
+
+.sub{
+font-size:9px;
+letter-spacing:4px;
+margin-top:10px;
+opacity:.7;
+}
+
+.message{
+position:absolute;
+bottom:20px;
+left:0;
+right:0;
+font-size:13px;
+letter-spacing:1px;
+min-height:20px;
+}
+
+.buttons{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+button{
+border:1px solid #63eaff;
+background:rgba(0,30,40,.7);
+color:#63eaff;
+border-radius:12px;
+padding:16px 8px;
+font-size:12px;
+font-weight:bold;
+letter-spacing:1px;
+}
+
+button:active{
+background:#63eaff;
+color:#001016;
+}
+
+.scanning .core{
+animation:pulse .5s infinite;
+}
+
+@keyframes spin{
+from{transform:rotate(0deg)}
+to{transform:rotate(360deg)}
+}
+
+@keyframes pulse{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.04)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<div>JARVIS 2.0</div>
+<div><span class="dot"></span><span class="online">ONLINE</span></div>
+</div>
+
+<div class="center">
+
+<div class="core">
+
+<div>
+<div class="logo">JARVIS</div>
+<div class="sub">NEURAL INTERFACE</div>
+</div>
+
+</div>
+
+<div class="message" id="message">
+System bereit, Mr. Stark.
+</div>
+
+</div>
+
+<div class="buttons">
+
+<button id="voice">
+🎙️ JARVIS AKTIVIEREN
+</button>
+
+<button id="scan">
+◉ OBJEKT SCANNEN
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const message=document.getElementById("message");
+const scan=document.getElementById("scan");
+const voice=document.getElementById("voice");
+const app=document.querySelector(".app");
+
+function speak(text){
+
+message.textContent=text;
+
+if("speechSynthesis" in window){
+
+speechSynthesis.cancel();
+
+const speech=new SpeechSynthesisUtterance(text);
+
+speech.lang="de-DE";
+speech.rate=.9;
+speech.pitch=.9;
+
+speechSynthesis.speak(speech);
+
+}
+
+}
+
+scan.addEventListener("click",function(){
+
+app.classList.add("scanning");
+
+speak("Scan wird gestartet, Mr. Stark.");
+
+setTimeout(function(){
+
+app.classList.remove("scanning");
+
+speak("Scan abgeschlossen. Keine kritischen Abweichungen erkannt.");
+
+},2500);
+
+});
+
+voice.addEventListener("click",function(){
+
+const SpeechRecognition=
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+
+speak("Die Spracherkennung wird auf diesem Gerät nicht unterstützt.");
+
+return;
+
+}
+
+const recognition=new SpeechRecognition();
+
+recognition.lang="de-DE";
+recognition.continuous=false;
+recognition.interimResults=false;
+
+speak("Ich höre, Mr. Stark.");
+
+recognition.onresult=function(event){
+
+const command=
+event.results[0][0].transcript.toLowerCase();
+
+if(command.includes("status")){
+
+speak("Alle Systeme arbeiten nominal, Mr. Stark.");
+
+}
+
+else if(
+command.includes("scan") ||
+command.includes("scannen")
+){
+
+scan.click();
+
+}
+
+else if(
+command.includes("hallo") ||
+command.includes("jarvis")
+){
+
+speak("Guten Tag, Mr. Stark. Ich bin bereit.");
+
+}
+
+else{
+
+speak("Befehl erkannt. Die Funktion wird vorbereitet.");
+
+}
+
+};
+
+recognition.onerror=function(){
+
+speak("Die Spracherkennung konnte nicht gestartet werden.");
+
+};
+
+recognition.start();
+
+});
+
+</script>
+
+</body>
+</html>
